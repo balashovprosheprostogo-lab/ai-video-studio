@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Моя AI-видеостудия</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--line:#293a52;--txt:#eef4ff;--muted:#9fb0c7;--accent:#61d6bd;--blue:#76a9ff;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1220,#101b2d 55%,#0b1220);color:var(--txt);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 16px;border-bottom:1px solid var(--line);background:#0d1726eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--accent),#4d8eff);display:grid;place-items:center;color:#081522;font-weight:900;font-size:20px}
+h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+nav{display:flex;gap:8px;overflow:auto;padding:14px 16px 4px;scrollbar-width:none}nav button{white-space:nowrap}
+main{max-width:1080px;margin:auto;padding:16px}.view{display:none}.view.active{display:block}
+.card{background:linear-gradient(160deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:17px;padding:17px;margin:0 0 14px;box-shadow:0 10px 30px #0002}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+p{color:var(--muted);margin:6px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;color:#c6d3e5;font-size:13px;margin:10px 0 5px}
+input,textarea,select{width:100%;background:#0b1422;color:var(--txt);border:1px solid #344760;border-radius:10px;padding:11px;font:inherit;outline:none}
+textarea{min-height:105px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+button{border:1px solid #3b506c;background:#1b2b41;color:var(--txt);padding:10px 13px;border-radius:10px;font:600 13px inherit;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#071721}button.secondary{background:#203858;border-color:#355a86}button.danger{background:#3b2028;border-color:#74404c}
+button:active{transform:scale(.98)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stat{background:#0c1726;border:1px solid var(--line);padding:13px;border-radius:12px}.stat b{font-size:22px;display:block}.stat span{color:var(--muted);font-size:12px}
+.scene{border:1px solid var(--line);border-radius:13px;padding:13px;background:#0e1928;margin:10px 0}
+.scenehead{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:11px;color:var(--accent);background:#173b3a;padding:4px 8px;border-radius:30px}
+.small{font-size:12px;color:var(--muted)}.notice{border-left:3px solid var(--warn);padding:10px 12px;background:#2b2518;border-radius:8px;color:#f6dba7;font-size:13px}
+.filebox{border:1px dashed #49617e;border-radius:12px;padding:15px;text-align:center;background:#0c1726}
+.preview{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.preview img,.preview video{max-width:145px;max-height:125px;border-radius:9px;border:1px solid var(--line)}
+.empty{color:var(--muted);text-align:center;padding:24px 10px}.hidden{display:none!important}
+footer{max-width:1080px;margin:auto;padding:4px 18px 28px;color:#8092aa;font-size:11px}
+@media(min-width:760px){header{padding-left:max(22px,calc((100% - 1040px)/2));padding-right:max(22px,calc((100% - 1040px)/2))}nav{max-width:1080px;margin:auto}main{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">▶</div><div><h1>Моя AI-видеостудия</h1><div class="sub">Идея → сценарий → сцены → материалы → публикация</div></div></div></header>
+<nav id="tabs">
+<button class="primary" data-view="home">Главная</button><button data-view="script">Сценарист</button><button data-view="story">Раскадровка</button><button data-view="assets">Медиатека</button><button data-view="sound">Звук</button><button data-view="projects">Проекты</button><button data-view="export">Экспорт</button>
+</nav>
+<main>
+<section id="home" class="view active">
+<div class="card"><h2>Твоя рабочая студия</h2><p>Собирай ролик по этапам. Проекты и текстовые материалы сохраняются в памяти этого браузера на устройстве.</p>
+<div class="grid"><div class="stat"><b id="countScenes">0</b><span>сцен в текущем проекте</span></div><div class="stat"><b id="countAssets">0</b><span>добавленных материалов</span></div><div class="stat"><b id="countProjects">0</b><span>сохранённых проектов</span></div></div>
+<div class="actions"><button class="primary" onclick="newProject()">＋ Новый проект</button><button onclick="go('script')">Начать со сценария →</button><button onclick="go('story')">Перейти к сценам →</button></div></div>
+<div class="card"><h2>Текущий проект</h2><label>Название</label><input id="projectName" placeholder="Например: Новогодняя история" oninput="updateProject()"><div class="grid"><div><label>Формат</label><select id="format" onchange="updateProject()"><option>Вертикальный 9:16 — Shorts / Reels / TikTok</option><option>Горизонтальный 16:9 — YouTube</option><option>Квадратный 1:1</option></select></div><div><label>Целевая длительность</label><select id="duration" onchange="updateProject()"><option>30 секунд</option><option selected>45 секунд</option><option>60 секунд</option><option>До 3 минут</option></select></div></div></div>
+<div class="notice">Важно: это рабочая основа студии. Сценарии, раскадровка, организация файлов и экспорт проекта работают локально. Для настоящей генерации изображений и видео нужно отдельно подключить AI-сервисы и их доступы — студия не будет притворяться, что генерирует без них.</div>
+</section>
+<section id="script" class="view">
+<div class="card"><h2>🎬 Сценарист</h2><p>Сформируй основу ролика. Можно написать идею самому или собрать черновой сценарный каркас.</p>
+<label>Идея ролика</label><textarea id="idea" placeholder="Опиши, что должно произойти в ролике..."></textarea>
+<div class="grid"><div><label>Жанр</label><select id="genre"><option>Трогательная история</option><option>Комедия</option><option>Приключение</option><option>Мистика</option><option>Мотивационный ролик</option><option>Познавательный ролик</option><option>Реклама / презентация</option></select></div><div><label>Стиль</label><select id="style"><option>Кинематографичный реализм</option><option>Сказочная 3D-анимация</option><option>Мультфильм</option><option>Фотореализм</option><option>Документальный стиль</option></select></div></div>
+<div class="actions"><button class="primary" onclick="makeOutline()">Создать каркас сценария</button><button onclick="copyText('scriptOutput')">Копировать сценарий</button></div>
+<label>Сценарий / заметки</label><textarea id="scriptOutput" placeholder="Здесь появится сценарный каркас. Его можно свободно редактировать..." style="min-height:230px" oninput="updateProject()"></textarea></div>
+</section>
+<section id="story" class="view">
+<div class="card"><h2>🧩 Раскадровка</h2><p>Добавляй сцены, описывай действие и отдельно формируй запросы для изображения и видео.</p>
+<div class="actions"><button class="primary" onclick="addScene()">＋ Добавить сцену</button><button onclick="makeScenePrompts()">Собрать запросы по всем сценам</button></div>
+<div id="scenes"></div><label>Общий пакет запросов</label><textarea id="allPrompts" placeholder="Здесь соберутся запросы для генераторов..." style="min-height:180px"></textarea><button onclick="copyText('allPrompts')">Копировать все запросы</button></div>
+</section>
+<section id="assets" class="view">
+<div class="card"><h2>🗂 Медиатека</h2><p>Добавляй референсы, изображения, видео и аудио для текущего проекта. Файлы остаются на устройстве; крупные файлы не копируются в резервный JSON автоматически.</p>
+<div class="filebox"><input id="upload" type="file" multiple accept="image/*,video/*,audio/*"><div class="small">Выбери изображения, видео или аудиофайлы</div></div><div id="previews" class="preview"></div><div id="assetList"></div></div>
+</section>
+<section id="sound" class="view">
+<div class="card"><h2>🔊 Звуковая студия</h2><p>Подготовь звуковой план ролика и запросы для генерации музыки и эффектов.</p>
+<label>Настроение музыки</label><select id="musicMood"><option>Тёплая праздничная оркестровая</option><option>Спокойная атмосферная</option><option>Энергичная и ритмичная</option><option>Напряжённая кинематографичная</option><option>Лёгкая комедийная</option></select>
+<label>Описание звукового оформления</label><textarea id="soundNotes" placeholder="Например: мягкий зимний ветер, шаги по снегу, звон колокольчиков..."></textarea>
+<label>Запрос для музыкального генератора</label><textarea id="musicPrompt" placeholder="Опиши музыку, темп, инструменты и настроение..."></textarea>
+<div class="actions"><button class="primary" onclick="buildSoundPrompt()">Сформировать звуковой план</button><button onclick="copyText('musicPrompt')">Копировать запрос музыки</button></div></div>
+</section>
+<section id="projects" class="view">
+<div class="card"><h2>💾 Проекты</h2><p>Сохраняй версии и возвращайся к ним позже на этом же устройстве и в этом же браузере.</p><div class="actions"><button class="primary" onclick="saveProject()">Сохранить текущий проект</button><button onclick="newProject()">Новый проект</button></div><div id="projectList"></div></div>
+</section>
+<section id="export" class="view">
+<div class="card"><h2>📦 Экспорт и публикация</h2><p>Собери текстовые материалы проекта в файл JSON или скачай пакет запросов для внешних генераторов.</p>
+<div class="grid"><div class="stat"><b>9:16</b><span>рекомендуемый формат Shorts</span></div><div class="stat"><b>1080×1920</b><span>ориентир разрешения вертикального видео</span></div><div class="stat"><b>MP4</b><span>обычный формат готового ролика</span></div></div>
+<div class="actions"><button class="primary" onclick="downloadProject()">Скачать проект JSON</button><button onclick="downloadPrompts()">Скачать пакет запросов TXT</button></div>
+<div class="notice" style="margin-top:14px">Готовый MP4 пока создаётся во внешнем видеогенераторе и монтажном редакторе. Эта версия студии управляет подготовкой и проектом, но не подменяет собой подключённый генератор или полноценный видеоредактор.</div>
+</div></section>
+</main><footer>Личная студия • Сохраняй резервные копии через «Экспорт» • Не вводи сюда пароли и секретные API-ключи.</footer>
+<script>
+let project={name:"Новый проект",format:"Вертикальный 9:16 — Shorts / Reels / TikTok",duration:"45 секунд",idea:"",script:"",scenes:[],sound:"",music:""};
+let assets=[];
+const $=id=>document.getElementById(id);
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(v).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('primary',b.dataset.view===v));if(v==='projects')renderProjects();if(v==='story')renderScenes();refreshStats();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+function updateProject(){project.name=$('projectName').value||'Новый проект';project.format=$('format').value;project.duration=$('duration').value;project.script=$('scriptOutput').value;project.idea=$('idea').value;localStorage.setItem('studioDraft',JSON.stringify(project));refreshStats()}
+function newProject(){if(!confirm('Создать новый проект? Сначала сохрани текущий, если он нужен.'))return;project={name:'Новый проект',format:'Вертикальный 9:16 — Shorts / Reels / TikTok',duration:'45 секунд',idea:'',script:'',scenes:[],sound:'',music:''};assets=[];syncForm();renderScenes();renderAssets();refreshStats();go('home')}
+function syncForm(){$('projectName').value=project.name;$('format').value=project.format;$('duration').value=project.duration;$('idea').value=project.idea||'';$('scriptOutput').value=project.script||''}
+function makeOutline(){const idea=$('idea').value.trim();if(!idea){alert('Сначала напиши идею ролика.');return}project.idea=idea;const g=$('genre').value,s=$('style').value,d=project.duration;project.script=`НАЗВАНИЕ: ${project.name}\nИДЕЯ: ${idea}\nЖАНР: ${g}\nВИЗУАЛЬНЫЙ СТИЛЬ: ${s}\nФОРМАТ: ${project.format}\nДЛИТЕЛЬНОСТЬ: ${d}\n\nСТРУКТУРА РОЛИКА\n1. ЗАЦЕПКА — сразу показать необычный момент или интригующий вопрос.\n2. ЗАВЯЗКА — быстро познакомить зрителя с героем и ситуацией.\n3. РАЗВИТИЕ — показать 2–4 последовательных события, усиливая интерес.\n4. КУЛЬМИНАЦИЯ — главный эмоциональный или визуальный момент.\n5. ФИНАЛ — ясное завершение и запоминающийся последний кадр.\n\nПРОВЕРКА ПЕРЕД ПРОИЗВОДСТВОМ\n• Сохранять внешность героев одинаковой во всех сценах.\n• Не перегружать кадр мелкими деталями.\n• Каждая сцена должна продвигать историю.\n• Проверить длительность и понятность истории без звука.`;$('scriptOutput').value=project.script;updateProject()}
+function addScene(){project.scenes.push({title:'Новая сцена',duration:'5 секунд',action:'',image:'',video:'',notes:''});renderScenes();updateProject()}
+function renderScenes(){$('scenes').innerHTML='';if(!project.scenes.length){$('scenes').innerHTML='<div class="empty">Пока нет сцен. Нажми «Добавить сцену».</div>';return}project.scenes.forEach((s,i)=>{const el=document.createElement('div');el.className='scene';el.innerHTML=`<div class="scenehead"><h3>Сцена ${i+1}</h3><span class="tag">${esc(s.duration)}</span></div><label>Название сцены</label><input data-k="title" value="${esc(s.title)}"><label>Длительность</label><select data-k="duration">${['3 секунды','5 секунд','7 секунд','10 секунд','15 секунд'].map(x=>`<option ${s.duration===x?'selected':''}>${x}</option>`).join('')}</select><label>Что происходит в кадре</label><textarea data-k="action" placeholder="Действие, герой, окружение, эмоция...">${esc(s.action)}</textarea><label>Запрос для изображения</label><textarea data-k="image" placeholder="Персонаж, одежда, фон, композиция, свет, стиль...">${esc(s.image)}</textarea><label>Запрос для видео</label><textarea data-k="video" placeholder="Движение героя и камеры, развитие действия, атмосфера...">${esc(s.video)}</textarea><label>Заметки / непрерывность персонажа</label><input data-k="notes" value="${esc(s.notes||'')}" placeholder="Что важно сохранить между сценами"><div class="actions"><button class="danger" data-remove="${i}">Удалить сцену</button></div>`;el.querySelectorAll('[data-k]').forEach(inp=>inp.addEventListener('input',()=>{s[inp.dataset.k]=inp.value;updateProject();}));el.querySelector('[data-remove]').onclick=()=>{project.scenes.splice(i,1);renderScenes();updateProject()};$('scenes').appendChild(el)})}
+function makeScenePrompts(){let out=`ПРОЕКТ: ${project.name}\nФОРМАТ: ${project.format}\nОБЩИЙ СТИЛЬ: ${$('style')?.value||'Кинематографичный реализм'}\n\n`;project.scenes.forEach((s,i)=>{out+=`СЦЕНА ${i+1}: ${s.title} (${s.duration})\nДЕЙСТВИЕ: ${s.action}\nИЗОБРАЖЕНИЕ: ${s.image}\nВИДЕО: ${s.video}\nНЕПРЕРЫВНОСТЬ: ${s.notes||'Сохранять одинаковую внешность персонажей и визуальный стиль.'}\n\n`});$('allPrompts').value=out}
+function buildSoundPrompt(){const mood=$('musicMood').value;const notes=$('soundNotes').value;project.sound=notes;project.music=$('musicPrompt').value||`Создай оригинальную инструментальную композицию для ролика «${project.name}». Настроение: ${mood}. ${notes}. Без вокала и узнаваемых мелодий, с ясной динамикой и подходящим финалом.`;$('musicPrompt').value=project.music;updateProject()}
+function copyText(id){$(id).select();document.execCommand('copy');alert('Текст скопирован.')}
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refreshStats(){$('countScenes').textContent=project.scenes.length;$('countAssets').textContent=assets.length;let p=[];try{p=JSON.parse(localStorage.getItem('studioProjects')||'[]')}catch{}$('countProjects').textContent=p.length}
+function saveProject(){updateProject();let p=[];try{p=JSON.parse(localStorage.getItem('studioProjects')||'[]')}catch{};const item={...project,id:Date.now(),saved:new Date().toLocaleString('ru-RU')};p.unshift(item);localStorage.setItem('studioProjects',JSON.stringify(p.slice(0,30)));renderProjects();refreshStats();alert('Проект сохранён на этом устройстве.')}
+function renderProjects(){let p=[];try{p=JSON.parse(localStorage.getItem('studioProjects')||'[]')}catch{};$('projectList').innerHTML=p.length?'':'<div class="empty">Сохранённых проектов пока нет.</div>';p.forEach(x=>{const d=document.createElement('div');d.className='scene';d.innerHTML=`<div class="scenehead"><b>${esc(x.name)}</b><span class="small">${esc(x.saved)}</span></div><p>${esc(x.scenes.length)} сцен • ${esc(x.duration)}</p><div class="actions"><button data-open="${x.id}">Открыть</button><button class="danger" data-del="${x.id}">Удалить</button></div>`;d.querySelector('[data-open]').onclick=()=>{project={...x};assets=[];syncForm();renderScenes();go('home')};d.querySelector('[data-del]').onclick=()=>{p=p.filter(y=>y.id!==x.id);localStorage.setItem('studioProjects',JSON.stringify(p));renderProjects();refreshStats()};$('projectList').appendChild(d)})}
+$('upload').addEventListener('change',e=>{[...e.target.files].forEach(f=>{assets.push({name:f.name,type:f.type,url:URL.createObjectURL(f)});const node=document.createElement(f.type.startsWith('video/')?'video':f.type.startsWith('audio/')?'audio':'img');node.src=assets[assets.length-1].url;if(node.tagName!=='IMG')node.controls=true;$('previews').appendChild(node)});renderAssets();refreshStats()});
+function renderAssets(){$('assetList').innerHTML=assets.map(a=>`<div class="small">• ${esc(a.name)} — ${esc(a.type||'файл')}</div>`).join('')}
+function download(name,content,type){const a=document.createElement('a');const u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function downloadProject(){updateProject();download((project.name||'project').replace(/[^\wа-яё-]+/gi,'_')+'.json',JSON.stringify(project,null,2),'application/json')}
+function downloadPrompts(){makeScenePrompts();download('prompts.txt',`СЦЕНАРИЙ\n${project.script}\n\n${$('allPrompts').value}\n\nЗВУК\n${project.sound}\n${project.music}`,'text/plain;charset=utf-8')}
+try{const draft=JSON.parse(localStorage.getItem('studioDraft')||'null');if(draft)project={...project,...draft}}catch{}syncForm();renderScenes();renderAssets();refreshStats();
+</script>
+</body></html>
